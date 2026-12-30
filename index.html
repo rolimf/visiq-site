@@ -3,92 +3,211 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Visiq — veja seu dinheiro com inteligência</title>
-  <meta name="description" content="Visiq — aplicativo de gestão financeira pessoal com modelagem correta de fatura de cartão de crédito por competência." />
+  <title>Visiq — controle de gastos com a fatura do cartão no mês certo</title>
+  <meta name="description" content="App grátis de finanças pessoais: fatura do cartão no mês certo, contas a pagar, parcelas e orçamento num só lugar. Importa o extrato sem pedir a senha do banco." />
+  <link rel="canonical" href="https://visiq.com.br/" />
+  <meta property="og:title" content="Visiq — seu dinheiro do mês, sem susto" />
+  <meta property="og:description" content="Fatura do cartão no mês certo, contas e parcelas num só lugar. Grátis na Google Play." />
+  <meta property="og:image" content="https://visiq.com.br/assets/telas/tela-1.webp" />
+  <meta property="og:url" content="https://visiq.com.br/" />
+  <meta name="theme-color" content="#020B18" />
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: #020B18; color: #F0EDE8; line-height: 1.7;
-      min-height: 100vh; display: flex; flex-direction: column;
-      padding: 32px 24px;
+    :root { --fundo: #020B18; --cartao: #071526; --borda: rgba(0,229,255,0.14); --ciano: #00E5FF; --texto: #F0EDE8; --suave: #A9B8CC; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--fundo); color: var(--texto); line-height: 1.6; }
+    a { color: var(--ciano); }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+    nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 0; flex-wrap: wrap; }
+    nav img { height: 34px; width: auto; display: block; }
+    nav .menu { display: flex; gap: 20px; flex-wrap: wrap; font-size: 15px; }
+    nav .menu a { color: var(--suave); text-decoration: none; }
+    nav .menu a:hover { color: var(--texto); }
+    .hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 48px; align-items: center; padding: 40px 0 72px; }
+    .hero h1 { font-size: clamp(36px, 5.2vw, 58px); line-height: 1.08; letter-spacing: -0.5px; margin-bottom: 20px; }
+    .hero h1 span { color: var(--ciano); }
+    .hero p.sub { font-size: 19px; color: var(--suave); margin-bottom: 32px; max-width: 520px; }
+    .acoes { display: flex; gap: 14px; flex-wrap: wrap; }
+    .botao { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 14px 26px; border-radius: 14px; font-weight: 600; font-size: 16px; text-decoration: none; }
+    .botao.principal { background: var(--ciano); color: #021018; }
+    .botao.principal:hover { background: #7FF2FF; }
+    .botao.secundario { border: 1.5px solid var(--borda); color: var(--texto); }
+    .botao.secundario:hover { border-color: var(--ciano); }
+    .nota { font-size: 14px; color: var(--suave); margin-top: 16px; }
+    .hero .tela { justify-self: center; width: 100%; max-width: 320px; border-radius: 28px; display: block; border: 6px solid #13233A; }
+    section { padding: 64px 0; border-top: 1px solid rgba(255,255,255,0.05); }
+    section h2 { font-size: clamp(28px, 3.4vw, 38px); line-height: 1.15; margin-bottom: 12px; }
+    section .lead { color: var(--suave); font-size: 17px; max-width: 640px; margin-bottom: 36px; }
+    .recursos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .recurso { background: var(--cartao); border: 1px solid var(--borda); border-radius: 18px; padding: 24px; }
+    .recurso h3 { font-size: 18px; margin-bottom: 8px; }
+    .recurso p { color: var(--suave); font-size: 15px; }
+    .galeria { display: flex; gap: 18px; overflow-x: auto; padding-bottom: 12px; scroll-snap-type: x mandatory; }
+    .galeria img { flex: 0 0 auto; width: 230px; height: auto; border-radius: 18px; scroll-snap-align: start; }
+    .privacidade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .privacidade div { border-left: 3px solid var(--ciano); padding: 4px 0 4px 18px; }
+    .privacidade strong { display: block; font-size: 17px; margin-bottom: 4px; }
+    .privacidade p { color: var(--suave); font-size: 15px; }
+    .planos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; max-width: 820px; }
+    .plano { background: var(--cartao); border: 1px solid var(--borda); border-radius: 18px; padding: 28px; }
+    .plano.plus { border-color: var(--ciano); }
+    .plano h3 { font-size: 20px; margin-bottom: 4px; }
+    .plano .preco { color: var(--ciano); font-weight: 600; margin-bottom: 16px; }
+    .plano ul { list-style: none; display: flex; flex-direction: column; gap: 8px; color: var(--suave); font-size: 15px; }
+    .plano li::before { content: "✓ "; color: var(--ciano); font-weight: 700; }
+    .ferramenta { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; background: var(--cartao); border: 1px solid var(--borda); border-radius: 20px; padding: 32px; }
+    .ferramenta h2 { margin-bottom: 8px; }
+    .ferramenta p { color: var(--suave); max-width: 560px; }
+    details { border-bottom: 1px solid rgba(255,255,255,0.08); padding: 18px 0; max-width: 820px; }
+    summary { cursor: pointer; font-weight: 600; font-size: 17px; list-style-position: outside; }
+    details p { color: var(--suave); margin-top: 10px; font-size: 15px; }
+    footer { border-top: 1px solid rgba(255,255,255,0.06); padding: 32px 0 48px; color: rgba(240,237,232,0.45); font-size: 14px; }
+    footer .links { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 12px; }
+    footer a { color: rgba(240,237,232,0.6); text-decoration: none; }
+    footer a:hover { color: var(--texto); text-decoration: underline; }
+    @media (max-width: 820px) {
+      .hero { grid-template-columns: minmax(0, 1fr); padding-top: 16px; gap: 32px; }
+      .hero .tela { max-width: 280px; }
+      .recursos, .privacidade, .planos { grid-template-columns: minmax(0, 1fr); }
+      section { padding: 48px 0; }
     }
-    .wrap { max-width: 640px; margin: 0 auto; width: 100%; flex: 1; display: flex; flex-direction: column; justify-content: center; }
-    header { text-align: center; margin-bottom: 48px; }
-    .wordmark { height: 64px; width: auto; margin-bottom: 8px; }
-    .tagline { font-size: 15px; color: rgba(240,237,232,0.45); letter-spacing: 1px; }
-    .intro { text-align: center; margin-bottom: 44px; }
-    .intro p { font-size: 16px; color: rgba(240,237,232,0.7); margin-bottom: 14px; }
-    .destaque {
-      background: rgba(0,229,255,0.05); border-left: 3px solid #00E5FF;
-      padding: 18px 22px; border-radius: 8px; margin: 28px 0; text-align: left;
-    }
-    .destaque p { font-size: 15px; color: rgba(240,237,232,0.75); margin: 0; }
-    .links { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
-    .link-card {
-      display: block; background: #041220; border: 1px solid rgba(0,229,255,0.12);
-      border-radius: 14px; padding: 16px 20px; text-decoration: none;
-      transition: border-color 0.2s;
-    }
-    .link-card:hover { border-color: rgba(0,229,255,0.35); }
-    .link-card .titulo { font-size: 15px; font-weight: 600; color: #00E5FF; margin-bottom: 2px; }
-    .link-card .desc { font-size: 13px; color: rgba(240,237,232,0.45); }
-    footer {
-      margin-top: 56px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.06);
-      text-align: center; font-size: 13px; color: rgba(240,237,232,0.3);
-    }
-    footer a { color: rgba(240,237,232,0.45); text-decoration: none; }
-    footer a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
-
-  <div class="wrap">
-
-    <header>
-      <img src="/assets/wordmark.png" alt="Visiq" class="wordmark" />
-      <div class="tagline">veja seu dinheiro com inteligência</div>
-    </header>
-
-    <div class="intro">
-      <p>
-        Aplicativo de gestão financeira pessoal, feito para quem quer enxergar
-        não só onde gastou, mas para onde está indo.
-      </p>
-
-      <div class="destaque">
-        <p>
-          <strong>Fatura de cartão do jeito certo.</strong> Suas compras aparecem
-          no mês em que realmente pesam na fatura — não na data em que você passou
-          o cartão. É a diferença entre saber quanto você deve e achar que sabe.
-        </p>
+  <div class="container">
+    <nav aria-label="Principal">
+      <a href="/" aria-label="Visiq, início"><img src="/assets/wordmark.png" alt="Visiq" /></a>
+      <div class="menu">
+        <a href="#recursos">Recursos</a>
+        <a href="#planos">Planos</a>
+        <a href="/simulador-financiamento/">Simulador</a>
+        <a href="#duvidas">Dúvidas</a>
       </div>
+    </nav>
 
-      <p style="font-size: 14px; color: rgba(240,237,232,0.5);">
-        O Visiq não se conecta ao seu banco nem pede suas credenciais.
-      </p>
-    </div>
-
-    <div class="links">
-      <a class="link-card" href="/privacidade/">
-        <div class="titulo">Política de Privacidade</div>
-        <div class="desc">Como tratamos seus dados, em conformidade com a LGPD</div>
-      </a>
-      <a class="link-card" href="/termos/">
-        <div class="titulo">Termos de Uso</div>
-        <div class="desc">Condições de uso do aplicativo</div>
-      </a>
-      <a class="link-card" href="/excluir-conta/">
-        <div class="titulo">Excluir minha conta</div>
-        <div class="desc">Como apagar sua conta e todos os seus dados</div>
-      </a>
-    </div>
-
+    <header class="hero">
+      <div>
+        <h1>Seu dinheiro do mês, <span>sem susto.</span></h1>
+        <p class="sub">O Visiq mostra cada compra na fatura do mês certo e junta contas a pagar, cartão e parcelas numa tela só. Você vê para onde o dinheiro está indo antes da conta chegar.</p>
+        <div class="acoes">
+          <a class="botao principal" href="https://play.google.com/store/apps/details?id=com.visiq.app&amp;referrer=utm_source%3Dsite%26utm_medium%3Dhero">Baixar grátis na Google Play</a>
+          <a class="botao secundario" href="/simulador-financiamento/">Simular um financiamento</a>
+        </div>
+        <p class="nota">Grátis para Android. Não pede a senha do seu banco.</p>
+      </div>
+      <img class="tela" src="/assets/telas/app-inicio.webp" width="540" height="1050" alt="Tela inicial do Visiq com o saldo do mês, um aviso de orçamento e o saldo das contas" />
+    </header>
   </div>
 
-  <footer>
-    © 2026 Visiq · <a href="mailto:contato@visiq.com.br">contato@visiq.com.br</a>
-  </footer>
+  <section id="recursos">
+    <div class="container">
+      <h2>O que o Visiq faz por você</h2>
+      <p class="lead">Feito para quem quer entender não só onde gastou, mas quanto já está comprometido nos próximos meses.</p>
+      <div class="recursos">
+        <div class="recurso"><h3>Fatura no mês certo</h3><p>A compra do dia 28 cai na fatura do mês seguinte. O Visiq separa o gasto do mês do que sai da conta, e a fatura passa a bater.</p></div>
+        <div class="recurso"><h3>Parcelas sob controle</h3><p>Veja quanto da sua renda já está comprometido em cada mês e quando cada parcelamento termina.</p></div>
+        <div class="recurso"><h3>Contas a pagar com lembrete</h3><p>Aluguel, luz, internet e plano de saúde com aviso na véspera do vencimento.</p></div>
+        <div class="recurso"><h3>Orçamento por categoria</h3><p>Limites sugeridos pela sua média e aviso quando uma categoria chega perto de estourar.</p></div>
+        <div class="recurso"><h3>Análise de 6 meses</h3><p>Receitas e despesas lado a lado, pela data da compra ou pela fatura.</p></div>
+        <div class="recurso"><h3>Objetivos</h3><p>Reserva de emergência, viagem ou qualquer meta, com quanto falta para chegar lá.</p></div>
+      </div>
+    </div>
+  </section>
 
+  <section aria-labelledby="telas-titulo">
+    <div class="container">
+      <h2 id="telas-titulo">Por dentro do app</h2>
+      <p class="lead">Telas reais, com dados de exemplo.</p>
+      <div class="galeria" tabindex="0" aria-label="Capturas de tela do Visiq">
+        <img src="/assets/telas/tela-1.webp" width="540" height="960" loading="lazy" alt="Início: saldo do mês, avisos e saldo das contas" />
+        <img src="/assets/telas/tela-2.webp" width="540" height="960" loading="lazy" alt="Lançamentos do mês com a fatura do cartão agrupada" />
+        <img src="/assets/telas/tela-3.webp" width="540" height="960" loading="lazy" alt="Fatura do cartão com limite usado e compras" />
+        <img src="/assets/telas/tela-4.webp" width="540" height="960" loading="lazy" alt="Parcelas comprometidas nos próximos meses" />
+        <img src="/assets/telas/tela-5.webp" width="540" height="960" loading="lazy" alt="Análise com gráfico de receitas e despesas de seis meses" />
+        <img src="/assets/telas/tela-6.webp" width="540" height="960" loading="lazy" alt="Orçamentos por categoria" />
+        <img src="/assets/telas/tela-7.webp" width="540" height="960" loading="lazy" alt="Objetivos: reserva de emergência e viagem" />
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="privacidade-titulo">
+    <div class="container">
+      <h2 id="privacidade-titulo">Seus dados ficam com você</h2>
+      <p class="lead">O Visiq organiza o seu dinheiro sem precisar entrar no seu banco.</p>
+      <div class="privacidade">
+        <div><strong>Sem senha do banco</strong><p>Você importa o extrato ou a fatura que baixou do banco (OFX, CSV ou PDF). Nenhuma conexão com a sua conta bancária.</p></div>
+        <div><strong>Sem anúncios</strong><p>O app não mostra propaganda e não vende seus dados.</p></div>
+        <div><strong>Apague quando quiser</strong><p>Exporte seus dados ou exclua a conta direto no app. <a href="/excluir-conta/">Veja como</a>.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="planos">
+    <div class="container">
+      <h2>Planos</h2>
+      <p class="lead">O essencial é grátis. O Plus libera contas e cartões ilimitados.</p>
+      <div class="planos">
+        <div class="plano">
+          <h3>Grátis</h3>
+          <div class="preco">R$ 0</div>
+          <ul>
+            <li>Lançamentos ilimitados</li>
+            <li>Até 2 contas e 1 cartão de crédito</li>
+            <li>Fatura no mês certo, parcelas e lembretes</li>
+            <li>Análise e orçamento com sugestão automática</li>
+            <li>1 importação de extrato por mês</li>
+          </ul>
+        </div>
+        <div class="plano plus">
+          <h3>Plus</h3>
+          <div class="preco">R$ 12,90/mês ou R$ 99,99/ano</div>
+          <ul>
+            <li>Tudo do Grátis</li>
+            <li>Contas e cartões ilimitados</li>
+            <li>Importações de extrato ilimitadas</li>
+            <li>Gastos fixos que sobem acima da inflação</li>
+            <li>Cancele quando quiser pela Google Play</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="ferramenta-titulo">
+    <div class="container">
+      <div class="ferramenta">
+        <div>
+          <h2 id="ferramenta-titulo">Vai financiar um carro ou um imóvel?</h2>
+          <p>Simule a parcela e o total de juros pela tabela Price e pela SAC, com a taxa média do Banco Central como referência. Grátis, sem cadastro.</p>
+        </div>
+        <a class="botao principal" href="/simulador-financiamento/">Abrir o simulador</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="duvidas">
+    <div class="container">
+      <h2>Dúvidas frequentes</h2>
+      <details><summary>O Visiq é grátis?</summary><p>Sim. O plano Grátis não tem prazo e já inclui lançamentos ilimitados, fatura do cartão, parcelas, lembretes, análise e orçamento. O Plus é opcional.</p></details>
+      <details><summary>Preciso informar a senha do meu banco?</summary><p>Não. O Visiq não se conecta ao seu banco. Você lança os gastos no app ou importa o extrato e a fatura que baixou do internet banking.</p></details>
+      <details><summary>Quais bancos posso importar?</summary><p>Qualquer banco que exporte OFX. Também há leitura própria do CSV do Nubank e do Banco do Brasil e do PDF da fatura do Santander.</p></details>
+      <details><summary>Tem versão para iPhone?</summary><p>Por enquanto o Visiq está só na Google Play, para Android.</p></details>
+      <details><summary>Como cancelo o Plus?</summary><p>Na Google Play: Perfil → Pagamentos e assinaturas → Assinaturas → Visiq → Cancelar. Você continua com o Plus até o fim do período já pago.</p></details>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <div class="links">
+        <a href="/simulador-financiamento/">Simulador de financiamento</a>
+        <a href="/privacidade/">Política de Privacidade</a>
+        <a href="/termos/">Termos de Uso</a>
+        <a href="/excluir-conta/">Excluir minha conta</a>
+        <a href="mailto:contato@visiq.com.br">contato@visiq.com.br</a>
+      </div>
+      © 2026 Visiq
+    </div>
+  </footer>
 </body>
 </html>

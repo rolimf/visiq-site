@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador de financiamento: Price e SAC grátis — Visiq</title>
+  <meta name="description" content="Simule a parcela e o total de juros de um financiamento de imóvel, veículo ou empréstimo pela tabela Price e pela SAC, com a taxa média do Banco Central. Grátis e sem cadastro." />
+  <link rel="canonical" href="https://visiq.com.br/simulador-financiamento/" />
+  <meta property="og:title" content="Simulador de financiamento Price e SAC — Visiq" />
+  <meta property="og:description" content="Parcela, total pago e juros de um financiamento, com a taxa média do Banco Central. Grátis, sem cadastro." />
+  <meta property="og:url" content="https://visiq.com.br/simulador-financiamento/" />
+  <meta name="theme-color" content="#020B18" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root { --fundo: #020B18; --cartao: #071526; --campo: #0B1D33; --borda: rgba(0,229,255,0.16); --ciano: #00E5FF; --texto: #F0EDE8; --suave: #A9B8CC; --alerta: #FFB547; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--fundo); color: var(--texto); line-height: 1.6; }
+    a { color: var(--ciano); }
+    [hidden] { display: none !important; }
+    .container { max-width: 1060px; margin: 0 auto; padding: 0 24px; }
+    nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 0; flex-wrap: wrap; }
+    nav img { height: 32px; width: auto; display: block; }
+    nav a.voltar { color: var(--suave); text-decoration: none; font-size: 15px; }
+    h1 { font-size: clamp(30px, 4.4vw, 44px); line-height: 1.12; margin: 24px 0 12px; }
+    .lead { color: var(--suave); font-size: 17px; max-width: 680px; margin-bottom: 32px; }
+    .grade { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 24px; align-items: start; }
+    .painel { background: var(--cartao); border: 1px solid var(--borda); border-radius: 20px; padding: 24px; }
+    fieldset { border: 0; margin-bottom: 20px; }
+    legend, label { display: block; font-size: 14px; font-weight: 600; color: var(--suave); margin-bottom: 8px; }
+    .tipos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .tipos button { min-height: 48px; border-radius: 12px; border: 1.5px solid var(--borda); background: var(--campo); color: var(--texto); font: inherit; font-size: 15px; cursor: pointer; }
+    .tipos button[aria-pressed="true"] { border-color: var(--ciano); background: rgba(0,229,255,0.12); color: var(--ciano); font-weight: 600; }
+    .campo { margin-bottom: 18px; }
+    .campo input { width: 100%; min-height: 50px; border-radius: 12px; border: 1.5px solid var(--borda); background: var(--campo); color: var(--texto); font: inherit; font-size: 17px; padding: 10px 14px; }
+    .campo input:focus { outline: 2px solid var(--ciano); outline-offset: 1px; }
+    .campo .ajuda { font-size: 13px; color: var(--suave); margin-top: 6px; }
+    .duas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .erro { color: var(--alerta); font-size: 15px; min-height: 22px; }
+    .resumo { font-size: 15px; color: var(--suave); margin-bottom: 18px; }
+    .resumo strong { color: var(--texto); }
+    .comparacao { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .sistema { background: var(--campo); border: 1px solid var(--borda); border-radius: 16px; padding: 16px; min-width: 0; }
+    .sistema.melhor { border-color: var(--ciano); }
+    .sistema h2 { font-size: 18px; margin-bottom: 2px; }
+    .sistema .como { font-size: 13px; color: var(--suave); margin-bottom: 14px; }
+    .linha { display: flex; justify-content: space-between; flex-wrap: wrap; column-gap: 10px; font-size: 14px; padding: 6px 0; border-top: 1px solid rgba(255,255,255,0.06); }
+    .linha span:first-child { color: var(--suave); white-space: nowrap; }
+    .linha strong { font-variant-numeric: tabular-nums; }
+    .rotulo-num { font-size: 13px; color: var(--suave); }
+    .destaque-num { font-size: 24px; font-weight: 700; color: var(--ciano); font-variant-numeric: tabular-nums; margin-bottom: 10px; }
+    .selo { display: inline-block; font-size: 12px; font-weight: 700; color: #021018; background: var(--ciano); border-radius: 999px; padding: 2px 10px; margin-bottom: 8px; }
+    .economia { background: rgba(0,229,255,0.07); border-left: 3px solid var(--ciano); border-radius: 10px; padding: 14px 16px; font-size: 15px; margin-bottom: 18px; }
+    .aviso { font-size: 13px; color: var(--suave); }
+    .tabela-box { overflow-x: auto; margin-top: 18px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+    th, td { text-align: right; padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,0.07); white-space: nowrap; }
+    th:first-child, td:first-child { text-align: left; }
+    th { color: var(--suave); font-weight: 600; }
+    section { padding: 56px 0; border-top: 1px solid rgba(255,255,255,0.05); margin-top: 56px; }
+    section h2 { font-size: 26px; margin-bottom: 14px; }
+    section h3 { font-size: 18px; margin: 22px 0 6px; }
+    section p { color: var(--suave); max-width: 760px; margin-bottom: 10px; }
+    .cta { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; background: var(--cartao); border: 1px solid var(--borda); border-radius: 20px; padding: 28px; margin-top: 28px; }
+    .cta p { color: var(--suave); max-width: 520px; margin: 0; }
+    .cta strong { display: block; color: var(--texto); font-size: 20px; margin-bottom: 4px; }
+    .botao { display: inline-flex; align-items: center; min-height: 52px; padding: 14px 26px; border-radius: 14px; font-weight: 600; font-size: 16px; text-decoration: none; background: var(--ciano); color: #021018; }
+    .botao:hover { background: #7FF2FF; }
+    footer { border-top: 1px solid rgba(255,255,255,0.06); padding: 32px 0 48px; margin-top: 56px; color: rgba(240,237,232,0.45); font-size: 14px; }
+    footer .links { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 12px; }
+    footer a { color: rgba(240,237,232,0.6); text-decoration: none; }
+    @media (max-width: 820px) {
+      .grade, .comparacao { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav aria-label="Principal">
+      <a href="/" aria-label="Visiq, início"><img src="/assets/wordmark.png" alt="Visiq" /></a>
+      <a class="voltar" href="/">Conheça o app</a>
+    </nav>
+
+    <h1>Simulador de financiamento</h1>
+    <p class="lead">Veja quanto fica a parcela e quanto você paga de juros num financiamento de imóvel, veículo ou empréstimo, pela tabela Price e pela SAC. A conta roda no seu navegador: nada do que você digita é enviado ou guardado.</p>
+
+    <div class="grade">
+      <form class="painel" id="form" novalidate>
+        <fieldset>
+          <legend>O que você vai financiar?</legend>
+          <div class="tipos" role="group" aria-label="Tipo de financiamento">
+            <button type="button" data-tipo="imovel" aria-pressed="true">Imóvel</button>
+            <button type="button" data-tipo="veiculo" aria-pressed="false">Veículo</button>
+            <button type="button" data-tipo="pessoal" aria-pressed="false">Empréstimo</button>
+          </div>
+        </fieldset>
+        <div class="campo">
+          <label for="valor">Valor do bem ou do empréstimo</label>
+          <input id="valor" inputmode="numeric" autocomplete="off" value="R$ 300.000,00" />
+        </div>
+        <div class="campo">
+          <label for="entrada">Entrada</label>
+          <input id="entrada" inputmode="numeric" autocomplete="off" value="R$ 60.000,00" />
+          <div class="ajuda">Deixe R$ 0,00 se não houver entrada.</div>
+        </div>
+        <div class="duas">
+          <div class="campo">
+            <label for="prazo">Prazo (meses)</label>
+            <input id="prazo" inputmode="numeric" autocomplete="off" value="360" />
+          </div>
+          <div class="campo">
+            <label for="taxa">Juros ao mês (%)</label>
+            <input id="taxa" inputmode="decimal" autocomplete="off" value="1,11" />
+          </div>
+        </div>
+        <div class="ajuda" id="taxa-ajuda" style="font-size: 13px; color: var(--suave); margin: -8px 0 14px;"></div>
+        <p class="erro" id="erro" role="alert"></p>
+      </form>
+
+      <div class="painel" aria-live="polite">
+        <p class="resumo" id="resumo"></p>
+        <div class="comparacao">
+          <div class="sistema" id="box-price">
+            <span class="selo" id="selo-price" hidden>Menos juros</span>
+            <h2>Tabela Price</h2>
+            <p class="como">Parcela igual do começo ao fim.</p>
+            <div class="rotulo-num">Parcela mensal</div>
+            <div class="destaque-num" id="price-parcela">–</div>
+            <div class="linha"><span>Total pago</span><strong id="price-total">–</strong></div>
+            <div class="linha"><span>Total de juros</span><strong id="price-juros">–</strong></div>
+          </div>
+          <div class="sistema" id="box-sac">
+            <span class="selo" id="selo-sac" hidden>Menos juros</span>
+            <h2>SAC</h2>
+            <p class="como">Parcela maior no começo, que cai todo mês.</p>
+            <div class="rotulo-num">1ª parcela</div>
+            <div class="destaque-num" id="sac-parcela">–</div>
+            <div class="linha"><span>Última parcela</span><strong id="sac-ultima">–</strong></div>
+            <div class="linha"><span>Total pago</span><strong id="sac-total">–</strong></div>
+            <div class="linha"><span>Total de juros</span><strong id="sac-juros">–</strong></div>
+          </div>
+        </div>
+        <div class="economia" id="economia"></div>
+        <details>
+          <summary style="cursor: pointer; font-weight: 600;">Ver a evolução ano a ano</summary>
+          <div class="tabela-box">
+            <table>
+              <thead><tr><th scope="col">Ano</th><th scope="col">Parcela Price</th><th scope="col">Parcela SAC</th><th scope="col">Saldo devedor SAC</th></tr></thead>
+              <tbody id="tabela"></tbody>
+            </table>
+          </div>
+        </details>
+        <p class="aviso" style="margin-top: 16px;">Estimativa. A parcela real do banco inclui seguros, tarifas, IOF e, no imóvel, a correção do saldo (TR ou IPCA). Compare sempre o CET da proposta.</p>
+      </div>
+    </div>
+
+    <div class="cta">
+      <div>
+        <strong>Já tem parcelas rolando?</strong>
+        <p>No Visiq você vê, mês a mês, quanto da sua renda já está comprometido e quando cada parcelamento termina. Grátis na Google Play.</p>
+      </div>
+      <a class="botao" href="https://play.google.com/store/apps/details?id=com.visiq.app&amp;referrer=utm_source%3Dsite%26utm_medium%3Dsimulador">Baixar o Visiq</a>
+    </div>
+
+    <section aria-labelledby="explica">
+      <h2 id="explica">Price ou SAC: qual a diferença?</h2>
+      <h3>Tabela Price</h3>
+      <p>Todas as parcelas têm o mesmo valor. No começo, quase tudo o que você paga é juros, e a dívida cai devagar. Por isso, no fim, o total de juros é maior.</p>
+      <h3>SAC (Sistema de Amortização Constante)</h3>
+      <p>Você amortiza o mesmo valor da dívida todo mês, e os juros são calculados sobre um saldo cada vez menor. A primeira parcela é a mais alta e as seguintes vão caindo. O total de juros é menor que na Price.</p>
+      <h3>Qual escolher?</h3>
+      <p>Se a primeira parcela da SAC cabe no seu orçamento, ela costuma sair mais barata no total. Se o orçamento está apertado agora, a Price dá uma parcela menor no início, mas custa mais no fim. Uma referência comum é não comprometer mais de 30% da renda com parcelas.</p>
+      <h3>De onde vem a taxa sugerida?</h3>
+      <p id="fonte"></p>
+    </section>
+  </div>
+
+  <footer>
+    <div class="container">
+      <div class="links">
+        <a href="/">Visiq</a>
+        <a href="/privacidade/">Política de Privacidade</a>
+        <a href="/termos/">Termos de Uso</a>
+        <a href="mailto:contato@visiq.com.br">contato@visiq.com.br</a>
+      </div>
+      © 2026 Visiq · Simulação apenas para fins informativos; não é proposta de crédito nem recomendação.
+    </div>
+  </footer>
+
+  <script>
+  (function () {
+    // Mesmas taxas médias do app (lib/quitacao.ts, MODALIDADES).
+    var TIPOS = {
+      imovel:  { taxa: 1.11, prazo: 360, valor: 300000, entrada: 60000, nome: 'imóvel' },
+      veiculo: { taxa: 1.97, prazo: 48,  valor: 80000,  entrada: 20000, nome: 'veículo' },
+      pessoal: { taxa: 6.54, prazo: 24,  valor: 10000,  entrada: 0,     nome: 'empréstimo pessoal' }
+    };
+    var REFERENCIA = 'Taxas médias do Banco Central para pessoa física (out/2026; imóvel: set/2026): imóvel 1,11% a.m., veículo 1,97% a.m., empréstimo pessoal 6,54% a.m. A taxa do seu banco pode ser bem diferente: troque pelo valor da sua proposta.';
+    var PRAZO_MAX = 420;
+    var tipo = 'imovel';
+    var $ = function (id) { return document.getElementById(id); };
+    var brl = function (v) { return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); };
+    var pct = function (v) { return v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+
+    function lerMoeda(texto) { var d = String(texto).replace(/\D/g, ''); return d ? parseInt(d, 10) / 100 : 0; }
+    function mascarar(el) {
+      var v = lerMoeda(el.value);
+      el.value = brl(v);
+    }
+    function lerTaxa(texto) {
+      var t = String(texto).trim().replace(/\./g, '').replace(',', '.');
+      if (t === '') return NaN;
+      return Number(t);
+    }
+
+    function price(pv, n, i) {
+      var pmt = i > 0 ? pv * i / (1 - Math.pow(1 + i, -n)) : pv / n;
+      return { primeira: pmt, ultima: pmt, total: pmt * n, juros: pmt * n - pv, parcelaNoMes: function () { return pmt; } };
+    }
+    function sac(pv, n, i) {
+      var amort = pv / n;
+      var juros = i * amort * n * (n + 1) / 2;
+      return {
+        primeira: amort + pv * i, ultima: amort + amort * i, total: pv + juros, juros: juros,
+        parcelaNoMes: function (k) { return amort + (pv - amort * (k - 1)) * i; },
+        saldoDepois: function (k) { return Math.max(0, pv - amort * k); }
+      };
+    }
+
+    function calcular() {
+      var valor = lerMoeda($('valor').value);
+      var entrada = lerMoeda($('entrada').value);
+      var prazo = parseInt(String($('prazo').value).replace(/\D/g, ''), 10);
+      var taxa = lerTaxa($('taxa').value);
+      var erro = '';
+      if (!(valor > 0)) erro = 'Informe o valor do bem ou do empréstimo.';
+      else if (entrada >= valor) erro = 'A entrada precisa ser menor que o valor do bem.';
+      else if (!(prazo >= 1 && prazo <= PRAZO_MAX)) erro = 'O prazo precisa ficar entre 1 e ' + PRAZO_MAX + ' meses.';
+      else if (!(taxa >= 0 && taxa <= 30)) erro = 'Informe os juros ao mês, entre 0 e 30%.';
+      $('erro').textContent = erro;
+      if (erro) return;
+
+      var pv = valor - entrada, i = taxa / 100;
+      var p = price(pv, prazo, i), s = sac(pv, prazo, i);
+      var anual = (Math.pow(1 + i, 12) - 1) * 100;
+      $('resumo').innerHTML = 'Financiando <strong>' + brl(pv) + '</strong> em <strong>' + prazo + ' meses</strong> a <strong>' + pct(taxa) + '% ao mês</strong> (' + pct(anual) + '% ao ano).';
+      $('price-parcela').textContent = brl(p.primeira);
+      $('price-total').textContent = brl(p.total);
+      $('price-juros').textContent = brl(p.juros);
+      $('sac-parcela').textContent = brl(s.primeira);
+      $('sac-ultima').textContent = brl(s.ultima);
+      $('sac-total').textContent = brl(s.total);
+      $('sac-juros').textContent = brl(s.juros);
+      var dif = p.juros - s.juros;
+      var sacMelhor = dif > 0.5;
+      $('selo-sac').hidden = !sacMelhor; $('selo-price').hidden = true;
+      $('box-sac').classList.toggle('melhor', sacMelhor); $('box-price').classList.remove('melhor');
+      $('economia').textContent = sacMelhor
+        ? 'Na SAC você paga ' + brl(dif) + ' a menos de juros, mas a 1ª parcela é ' + brl(s.primeira - p.primeira) + ' maior que a da Price.'
+        : 'Sem juros, as duas tabelas dão o mesmo total.';
+
+      var linhas = '';
+      var anos = Math.ceil(prazo / 12);
+      for (var a = 1; a <= anos; a++) {
+        var mes = (a - 1) * 12 + 1;
+        var fim = Math.min(a * 12, prazo);
+        linhas += '<tr><td>' + a + 'º</td><td>' + brl(p.parcelaNoMes(mes)) + '</td><td>' + brl(s.parcelaNoMes(mes)) + '</td><td>' + brl(s.saldoDepois(fim)) + '</td></tr>';
+      }
+      $('tabela').innerHTML = linhas;
+    }
+
+    function escolher(novo) {
+      tipo = novo;
+      var t = TIPOS[novo];
+      document.querySelectorAll('.tipos button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.tipo === novo)); });
+      $('valor').value = brl(t.valor);
+      $('entrada').value = brl(t.entrada);
+      $('prazo').value = String(t.prazo);
+      $('taxa').value = pct(t.taxa);
+      $('taxa-ajuda').textContent = 'Sugestão: taxa média do Banco Central para ' + t.nome + '. Troque pela taxa da sua proposta.';
+      calcular();
+    }
+
+    document.querySelectorAll('.tipos button').forEach(function (b) { b.addEventListener('click', function () { escolher(b.dataset.tipo); }); });
+    ['valor', 'entrada'].forEach(function (id) { $(id).addEventListener('input', function () { mascarar($(id)); calcular(); }); });
+    ['prazo', 'taxa'].forEach(function (id) { $(id).addEventListener('input', calcular); });
+    $('form').addEventListener('submit', function (e) { e.preventDefault(); });
+    $('fonte').textContent = REFERENCIA;
+    escolher('imovel');
+  })();
+  </script>
+</body>
+</html>
